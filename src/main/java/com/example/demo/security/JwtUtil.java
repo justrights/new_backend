@@ -23,14 +23,16 @@ public class JwtUtil {
         return Keys.hmacShaKeyFor(keyBytes);
     }
 
-    public String generateToken(Long userId, String username, Role role) {//生成Token这三个数据就能完成后面的功能
+    public String generateToken(Long userId, String username, String role) {//生成Token这三个数据就能完成后面的功能
+
         Date now = new Date();
-        Date exprireDate = new Date(now.getTime()+Long.parseLong(expiration));
+        Date expireDate = new Date(now.getTime()+Long.parseLong(expiration));
 
         return Jwts.builder()
                 .subject(username)
                 .claim("userId",userId)
                 .claim("role",role)
+                .expiration(expireDate)
                 .issuedAt(now)
                 .signWith(getSignKey())
                 .compact();

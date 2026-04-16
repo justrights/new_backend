@@ -15,5 +15,5 @@ spring:
     open-in-view: false
 
 jwt:
-  secret: 123456789012345678901234567890
+  secret: ChangeThisToAStrongSecretKey_AtLeast_32Chars_Long
   expiration: 86400000

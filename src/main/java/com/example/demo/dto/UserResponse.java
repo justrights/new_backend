@@ -9,15 +9,17 @@ public class UserResponse {//传输用户信息响应后返回的数据
     private String username;
     private String phone;
     private String email;
+    private String name;
     private Role role;
 
 
     public UserResponse(){}
 
-    public UserResponse(Long id, String username, String phone, Role role) {
+    public UserResponse(Long id, String username, String phone,String name, Role role) {
         this.id = id;
         this.username = username;
         this.phone = phone;
+        this.name = name;
         this.role = role;
     }
 
@@ -50,6 +52,14 @@ public class UserResponse {//传输用户信息响应后返回的数据
 
     public void setEmail(String email) {
         this.email = email;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
     }
 
     public Role getRole() {

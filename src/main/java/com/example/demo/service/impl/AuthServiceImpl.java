@@ -10,6 +10,7 @@ import com.example.demo.repository.RoleRepository;
 import com.example.demo.repository.UserRepository;
 import com.example.demo.security.JwtUtil;
 import com.example.demo.service.AuthService;
+import jakarta.transaction.Transactional;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -51,6 +52,7 @@ public class AuthServiceImpl implements AuthService {
         userRepository.save(user);
     }
 
+    @Transactional
     public LoginResponse login(LoginRequest request){//登录方法，登录成功返回token
         User user = userRepository.findByUsername(request.getUsername())
                 .orElseThrow(()->new RuntimeException("用户名错误"));
@@ -62,7 +64,7 @@ public class AuthServiceImpl implements AuthService {
         String token = jwtUtil.generateToken(
                 user.getId(),
                 user.getUsername(),
-                user.getRole()
+                user.getRole().getRoleName().toString()
         );
 
         return new LoginResponse(token);
@@ -78,7 +80,7 @@ public class AuthServiceImpl implements AuthService {
         User user = userRepository.findById(loginRequest.getId())
                 .orElseThrow(()->new RuntimeException("用户不存在"));
 
-        return new UserResponse(user.getId(), user.getUsername(),user.getPhone(),user.getRole());
+        return new UserResponse(user.getId(), user.getUsername(),user.getPhone(),user.getName(),user.getRole());
 
 
     }
