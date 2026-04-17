@@ -23,7 +23,7 @@ public class JwtUtil {
         return Keys.hmacShaKeyFor(keyBytes);
     }
 
-    public String generateToken(Long userId, String username, String role) {//生成Token这三个数据就能完成后面的功能
+    public String generateToken(Long userId, String username, String role) {//生成Token,这三个数据就能完成后面的功能
 
         Date now = new Date();
         Date expireDate = new Date(now.getTime()+Long.parseLong(expiration));
@@ -60,7 +60,7 @@ public class JwtUtil {
         return String.valueOf(role);
     }
 
-    public boolean isTokenValid(String token){
+    public boolean isTokenValid(String token){//判断token是否有效
         try {
             Claims claims = parseToken(token);
             return claims.getExpiration().after(new Date());

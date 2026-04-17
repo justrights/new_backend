@@ -1,12 +1,11 @@
 package com.example.demo.service;
 
 
-import com.example.demo.dto.LoginRequest;
-import com.example.demo.dto.LoginResponse;
-import com.example.demo.dto.RegisterRequest;
-import com.example.demo.dto.UserResponse;
+import com.example.demo.dto.*;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 
-
+import java.util.Map;
 
 
 public interface AuthService {
@@ -19,4 +18,9 @@ public interface AuthService {
     //获取当前登录对象
     public UserResponse getCurrentUser();
 
+    //获取个人资料
+    public ProfileResponse getProfile();
+
+    //上传头像
+    public Map<String,String> uploadAvatar (@RequestParam("file") MultipartFile file);
 }

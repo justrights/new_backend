@@ -10,16 +10,16 @@ public class UserResponse {//传输用户信息响应后返回的数据
     private String phone;
     private String email;
     private String name;
-    private Role role;
+    private String role;
+    private String avatarUrl;
 
 
     public UserResponse(){}
 
-    public UserResponse(Long id, String username, String phone,String name, Role role) {
+    public UserResponse(Long id, String username, String phone, String role) {
         this.id = id;
         this.username = username;
         this.phone = phone;
-        this.name = name;
         this.role = role;
     }
 
@@ -62,11 +62,19 @@ public class UserResponse {//传输用户信息响应后返回的数据
         this.name = name;
     }
 
-    public Role getRole() {
+    public String getRole() {
         return role;
     }
 
-    public void setRole(Role role) {
+    public void setRole(String role) {
         this.role = role;
+    }
+
+    public String getAvatarUrl() {
+        return avatarUrl;
+    }
+
+    public void setAvatarUrl(String avatarUrl) {
+        this.avatarUrl = avatarUrl;
     }
 }

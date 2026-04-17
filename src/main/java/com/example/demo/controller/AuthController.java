@@ -1,13 +1,13 @@
 package com.example.demo.controller;
 
 
-import com.example.demo.dto.LoginRequest;
-import com.example.demo.dto.LoginResponse;
-import com.example.demo.dto.RegisterRequest;
-import com.example.demo.dto.UserResponse;
+import com.example.demo.dto.*;
 import com.example.demo.service.AuthService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.Map;
 
 @RestController
 @RequestMapping("/auth")
@@ -32,6 +32,16 @@ public class AuthController {
     @GetMapping("/me")
     public UserResponse me(){
         return authService.getCurrentUser();
+    }
+
+    @GetMapping("/profile")
+    public ProfileResponse profileResponse(){
+        return authService.getProfile();
+    }
+
+    @PostMapping("/upload")
+    public Map<String,String> uploadAvatar (@RequestParam("file") MultipartFile file){
+        return authService.uploadAvatar(file);
     }
 
 }
