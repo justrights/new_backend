@@ -1,14 +1,14 @@
 package com.example.demo.dto;
 
-public class UpdataRequest {
+public class UpdateRequest {
     private String name;
     private String email;
     private String phone;
     private String avatarUrl;
 
-    public UpdataRequest(){}
+    public UpdateRequest(){}
 
-    public UpdataRequest(String name,String email, String phone, String avatarUrl) {
+    public UpdateRequest(String name, String email, String phone, String avatarUrl) {
         this.name = name;
         this.email = email;
         this.phone = phone;

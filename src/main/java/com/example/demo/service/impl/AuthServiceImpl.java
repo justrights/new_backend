@@ -3,6 +3,8 @@ package com.example.demo.service.impl;
 import com.example.demo.dto.*;
 import com.example.demo.entity.Role;
 import com.example.demo.entity.User;
+import com.example.demo.entity.UserAddress;
+import com.example.demo.repository.AddressRepository;
 import com.example.demo.repository.RoleRepository;
 import com.example.demo.repository.UserRepository;
 import com.example.demo.security.JwtUtil;
@@ -13,7 +15,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
@@ -24,6 +25,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -34,15 +36,18 @@ public class AuthServiceImpl implements AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
     private final RoleRepository roleRepository;
+    private final AddressRepository addressRepository;
 
     public AuthServiceImpl(UserRepository userRepository,
                        PasswordEncoder passwordEncoder,
                        JwtUtil jwtUtil,
-                       RoleRepository roleRepository){
+                       RoleRepository roleRepository,
+                       AddressRepository addressRepository){
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtUtil = jwtUtil;
         this.roleRepository = roleRepository;
+        this.addressRepository = addressRepository;
     }
     @Transactional
     public void register(RegisterRequest request){//注册功能
@@ -81,6 +86,8 @@ public class AuthServiceImpl implements AuthService {
 
         return new LoginResponse(token);
     }
+
+    //获取当前登录用户
     @Transactional
     public UserResponse getCurrentUser(){
         Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();//从 Spring 安全上下文里，拿到当前登录人的身份信息
@@ -92,11 +99,11 @@ public class AuthServiceImpl implements AuthService {
         User user = userRepository.findById(loginUser.getId())
                 .orElseThrow(()->new RuntimeException("用户不存在"));
 
-        return new UserResponse(user.getId(), user.getUsername(),user.getPhone(),user.getRole().getRoleName().name());
+        return new UserResponse(user.getId(),user.getName(), user.getUsername(),user.getPhone(),user.getRole().getRoleName().name());
 
 
     }
-
+    //获取个人资料
     @Transactional
     public ProfileResponse getProfile(){
         Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();//从 Spring 安全上下文里，拿到当前登录人的身份信息
@@ -120,8 +127,9 @@ public class AuthServiceImpl implements AuthService {
                 );
     }
 
-
-    public ProfileResponse updataProfile(UpdataRequest updataRequest){
+    //更新个人资料
+    @Transactional
+    public ProfileResponse updateProfile(UpdateRequest updateRequest){
         Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();//从 Spring 安全上下文里，拿到当前登录人的身份信息
 
         if (!(principal instanceof  LoginUser loginUser)){//如果当前请求没有登录，principal 就不是 LoginUser 类型
@@ -131,22 +139,28 @@ public class AuthServiceImpl implements AuthService {
         User user = userRepository.findById(loginUser.getId())
                 .orElseThrow(()->new RuntimeException("用户不存在"));
 
-        user.setName(updataRequest.getName());
-        user.setEmail(updataRequest.getEmail());
-        user.setPhone(updataRequest.getPhone());
-        user.setAvatarUrl(updataRequest.getAvatarUrl());
+        user.setName(updateRequest.getName());
+        user.setEmail(updateRequest.getEmail());
+        user.setPhone(updateRequest.getPhone());
+        user.setAvatarUrl(updateRequest.getAvatarUrl());
 
-        User savedUser = userRepository.save(user);
-        //清理商家缓存
-        boolean isMerchant = savedUser.getRole().getRoleName().name().equals("MERCHANT");
+        userRepository.save(user);
 
-        if (isMerchant){
-
-        }
+        return new ProfileResponse(
+                user.getId(),
+                user.getUsername(),
+                user.getName(),
+                user.getPhone(),
+                user.getEmail(),
+                user.getAddress(),
+                user.getAvatarUrl(),
+                user.getRole().getRoleName().name()
+        );
 
     }
 
-
+    //设置头像
+    @Transactional
     public Map<String,String> uploadAvatar (@RequestParam("file")MultipartFile file){
         if (file.isEmpty()){//判断文件是否为空
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"请选择头像文件");
@@ -176,7 +190,115 @@ public class AuthServiceImpl implements AuthService {
         }catch (IOException e){
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,"头像上传失败");
         }
-        return Map.of("imaggUrl","/uploads/avatars/"+ fileName);
+        return Map.of("imageUrl","/uploads/avatars/"+ fileName);
 
+    }
+
+    //获取当前地址
+    @Transactional
+    public List<AddressResponse> getAddress(){
+        Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+
+        if(!(principal instanceof LoginUser loginUser)){
+            throw new RuntimeException("未登录");
+        }
+
+        User user = userRepository.findById(loginUser.getId())
+                .orElseThrow(()->new RuntimeException("用户不存在"));
+
+        return addressRepository.findByUserId(user.getId()).stream()
+                .map(userAddress -> new AddressResponse(
+                        userAddress.getId(),
+                        userAddress.getReceiverName(),
+                        userAddress.getReceiverPhone(),
+                        userAddress.getTag(),
+                        userAddress.getDetail()
+                )).toList();
+
+    }
+
+    //更新地址
+    @Transactional
+    public AddressResponse updateAddress(Long id ,AddressRequest request){
+        Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        if (!(principal instanceof LoginUser loginUser)){
+            throw new RuntimeException("未登录");
+        }
+        User user = userRepository.findById(loginUser.getId())
+                .orElseThrow(()->new RuntimeException("用户不存在"));
+
+
+        UserAddress userAddress = addressRepository.findByIdAndUserId(id,user.getId())
+                        .orElseThrow(()->new RuntimeException("用户地址查找失败"));
+        userAddress.setReceiverName(request.getReceiverName());
+        userAddress.setReceiverPhone(request.getReceiverPhone());
+        userAddress.setTag(request.getTag());
+        userAddress.setDetail(request.getDetail());
+        userAddress.setUser(user);
+
+        UserAddress save = addressRepository.save(userAddress);
+        return new AddressResponse(
+                save.getId(),
+                save.getReceiverName(),
+                save.getReceiverPhone(),
+                save.getTag(),
+                save.getDetail()
+        );
+
+    }
+
+    //增加地址
+    @Transactional
+    public AddressResponse createAddress(AddressRequest request){
+        Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        if (!(principal instanceof LoginUser loginUser)){
+            throw new RuntimeException("未登录");
+        }
+        User user = userRepository.findById(loginUser.getId())
+                .orElseThrow(()->new RuntimeException("用户不存在"));
+
+        UserAddress userAddress = new UserAddress();
+
+        userAddress.setReceiverName(request.getReceiverName());
+        userAddress.setReceiverPhone(request.getReceiverPhone());
+        userAddress.setTag(request.getTag());
+        userAddress.setDetail(request.getDetail());
+        userAddress.setUser(user);
+
+        UserAddress save = addressRepository.save(userAddress);
+        return new AddressResponse(
+                save.getId(),
+                save.getReceiverName(),
+                save.getReceiverPhone(),
+                save.getTag(),
+                save.getDetail()
+        );
+    }
+
+    //删除地址
+    @Transactional
+    public void deleteAddress(Long id){
+        Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        if (!(principal instanceof LoginUser loginUser)){
+            throw new RuntimeException("未登录");
+        }
+        User user = userRepository.findById(loginUser.getId())
+                .orElseThrow(()->new RuntimeException("用户不存在"));
+
+        UserAddress userAddress = addressRepository.findByIdAndUserId(id,loginUser.getId())
+                .orElseThrow(()->new RuntimeException("用户地址查找失败"));
+
+        boolean wasDefault = userAddress.isDefault();
+
+        addressRepository.delete(userAddress);
+
+        if (wasDefault){
+            List<UserAddress> list = addressRepository.findByUserId(loginUser.getId());
+            if (!list.isEmpty()){
+                UserAddress first = list.get(0);
+                first.setDefault(true);
+                addressRepository.save(first);
+            }
+        }
     }
 }

@@ -16,8 +16,9 @@ public class UserResponse {//传输用户信息响应后返回的数据
 
     public UserResponse(){}
 
-    public UserResponse(Long id, String username, String phone, String role) {
+    public UserResponse(Long id, String name,String username, String phone, String role) {
         this.id = id;
+        this.name = name;
         this.username = username;
         this.phone = phone;
         this.role = role;
