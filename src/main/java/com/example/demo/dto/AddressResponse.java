@@ -6,18 +6,21 @@ public class AddressResponse {
     private String receiverPhone;
     private String tag;
     private String detail;
+    private boolean isDefault;
 
     public AddressResponse(){}
     public AddressResponse(Long id,
                            String receiverName,
                            String receiverPhone,
                            String tag,
-                           String detail){
+                           String detail,
+                           boolean isDefault){
         this.id = id;
         this.receiverName = receiverName;
         this.receiverPhone = receiverPhone;
         this.tag = tag;
         this.detail = detail;
+        this.isDefault = isDefault;
     }
 
     //Getting and Setting
@@ -56,5 +59,13 @@ public class AddressResponse {
 
     public void setDetail(String detail) {
         this.detail = detail;
+    }
+
+    public boolean isDefault() {
+        return isDefault;
+    }
+
+    public void setDefault(boolean aDefault) {
+        isDefault = aDefault;
     }
 }

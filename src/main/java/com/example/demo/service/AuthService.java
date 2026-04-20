@@ -40,4 +40,13 @@ public interface AuthService {
 
     //删除地址
     public void deleteAddress(Long id);
+
+    //地址设为默认
+    public void setDefault(Long id);
+
+    //判断是否和旧密码一致
+    public boolean verifyOldPassword(OldPasswordRequest oldPassword);
+
+    //修改密码
+    public void changePassword(NewPasswordRequest newPasswordRequest);
 }

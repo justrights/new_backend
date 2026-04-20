@@ -212,7 +212,8 @@ public class AuthServiceImpl implements AuthService {
                         userAddress.getReceiverName(),
                         userAddress.getReceiverPhone(),
                         userAddress.getTag(),
-                        userAddress.getDetail()
+                        userAddress.getDetail(),
+                        userAddress.isDefault()
                 )).toList();
 
     }
@@ -242,7 +243,8 @@ public class AuthServiceImpl implements AuthService {
                 save.getReceiverName(),
                 save.getReceiverPhone(),
                 save.getTag(),
-                save.getDetail()
+                save.getDetail(),
+                save.isDefault()
         );
 
     }
@@ -271,7 +273,8 @@ public class AuthServiceImpl implements AuthService {
                 save.getReceiverName(),
                 save.getReceiverPhone(),
                 save.getTag(),
-                save.getDetail()
+                save.getDetail(),
+                save.isDefault()
         );
     }
 
@@ -301,4 +304,51 @@ public class AuthServiceImpl implements AuthService {
             }
         }
     }
+
+    //地址设为默认
+    @Transactional
+    public void setDefault(Long id){
+        Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        if (!(principal instanceof LoginUser loginUser)){
+            throw new RuntimeException("未登录");
+        }
+        User user = userRepository.findById(loginUser.getId())
+                .orElseThrow(()->new RuntimeException("用户不存在"));
+
+        UserAddress userAddress = addressRepository.findByIdAndUserId(id,loginUser.getId())
+                .orElseThrow(()->new RuntimeException("用户地址查找失败"));
+
+        List<UserAddress> list = addressRepository.findByUserId(loginUser.getId());
+        for (UserAddress address : list){
+            address.setDefault(address.getId().equals(id));
+        }
+        addressRepository.saveAll(list);
+    }
+
+    //判断是否和旧密码一致
+    @Transactional
+    public boolean verifyOldPassword(OldPasswordRequest oldPassword){
+        Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        if (!(principal instanceof LoginUser loginUser)){
+            throw new RuntimeException("未登录");
+        }
+        User user = userRepository.findById(loginUser.getId())
+                .orElseThrow(()->new RuntimeException("用户不存在"));
+
+        return passwordEncoder.matches(oldPassword.getOldPassword(), user.getPassword());
+    }
+
+    //修改密码
+    @Transactional
+    public void changePassword(NewPasswordRequest newPasswordRequest){
+        Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        if (!(principal instanceof LoginUser loginUser)){
+            throw new RuntimeException("未登录");
+        }
+        User user = userRepository.findById(loginUser.getId())
+                .orElseThrow(()->new RuntimeException("用户不存在"));
+
+        user.setPassword(passwordEncoder.encode(newPasswordRequest.getNewPassword()));
+    }
+
 }
