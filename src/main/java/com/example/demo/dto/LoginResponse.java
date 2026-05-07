@@ -2,7 +2,7 @@ package com.example.demo.dto;
 
 public class LoginResponse {//传输登录响应后返回的数据
     private String token;
-    private String tokenType;
+    private String tokenType= "Bearer";
 
     public LoginResponse(){}
 
